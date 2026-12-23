@@ -1,0 +1,71 @@
+name: Metrics
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/metrics.yml"
+      - "scripts/generate_metrics.py"
+  schedule:
+    # Run every 3 days at 00:00 UTC (08:00 Asia/Taipei)
+    - cron: "0 0 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metrics-publish
+  cancel-in-progress: true
+
+jobs:
+  publish-metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Astral Archive SVGs
+        env:
+          # Optional: add METRICS_TOKEN (read-only public PAT) only if you want GraphQL 1-year contribution totals.
+          # Without it, the script uses GITHUB_TOKEN and falls back cleanly to public Events API.
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          METRICS_USER: FishAlchemist
+        run: python scripts/generate_metrics.py --out-dir dist
+
+      - name: Publish SVGs to metrics branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          TMP_DIR="$(mktemp -d)"
+
+          if git ls-remote --exit-code --heads "$REPO_URL" metrics > /dev/null 2>&1; then
+            git clone --depth 1 --branch metrics "$REPO_URL" "$TMP_DIR"
+          else
+            git -C "$TMP_DIR" init -b metrics
+            git -C "$TMP_DIR" remote add origin "$REPO_URL"
+          fi
+
+          cp dist/metrics-dark.svg "$TMP_DIR/metrics-dark.svg"
+          cp dist/metrics-light.svg "$TMP_DIR/metrics-light.svg"
+
+          git -C "$TMP_DIR" config user.name "github-actions[bot]"
+          git -C "$TMP_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$TMP_DIR" add metrics-dark.svg metrics-light.svg
+
+          if git -C "$TMP_DIR" diff --cached --quiet; then
+            echo "No SVG changes to publish."
+          else
+            git -C "$TMP_DIR" commit -m "chore: update Astral Archive metrics"
+            git -C "$TMP_DIR" push origin metrics
+          fi
+
+          rm -rf "$TMP_DIR"
