@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240" role="img" aria-label="Overview for FishAlchemist">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090c17"/>
+      <stop offset="100%" stop-color="#13172c"/>
+    </linearGradient>
+    <radialGradient id="cornerGlow" cx="88%" cy="14%" r="55%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#13172c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d8ba7d" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#d8ba7d" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="starGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .eyebrow {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+    }
+    .hero {
+      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .section {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .stat-val {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .stat-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+    .stat-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+    }
+    .row-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.8px;
+    }
+    .row-repo {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+    .row-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+    }
+    .month-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.8px;
+    }
+    .footer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+    }
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    @keyframes cellPulse {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+    @keyframes glintSweep {
+      0% { transform: translateX(-140px); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.9; }
+      100% { transform: translateX(400px); opacity: 0; }
+    }
+    .twinkle { animation: twinkle 4.0s ease-in-out infinite; }
+    .cell-pulse { animation: cellPulse 3.4s ease-in-out infinite; }
+    .glint { animation: glintSweep 6.8s ease-in-out infinite; }
+    .orbit-cw { animation: spinCW 46s linear infinite; }
+    .astro-cw { transform-origin: 352px 54px; animation: spinCW 50s linear infinite; }.astro-ccw { transform-origin: 352px 54px; animation: spinCCW 80s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle, .cell-pulse, .glint, .orbit-cw, .astro-cw, .astro-ccw {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <rect width="420" height="240" rx="14" fill="url(#bgGrad)"/>
+  <rect width="420" height="240" rx="14" fill="url(#cornerGlow)"/>
+  <rect x="8" y="8" width="404" height="224" rx="9" fill="none" stroke="#d8ba7d" stroke-width="0.9" opacity="0.5"/>
+  <g transform="translate(8,8) scale(1,1)" fill="none" stroke="#d8ba7d" stroke-width="1.0" stroke-linecap="round"><path d="M 0 22 C 0 9, 5 3, 16 0 L 28 0"/><circle cx="11.5" cy="11.5" r="1.2" fill="#d8ba7d" stroke="none"/></g>
+  <g transform="translate(412,8) scale(-1,1)" fill="none" stroke="#d8ba7d" stroke-width="1.0" stroke-linecap="round"><path d="M 0 22 C 0 9, 5 3, 16 0 L 28 0"/><circle cx="11.5" cy="11.5" r="1.2" fill="#d8ba7d" stroke="none"/></g>
+  <g transform="translate(8,232) scale(1,-1)" fill="none" stroke="#d8ba7d" stroke-width="1.0" stroke-linecap="round"><path d="M 0 22 C 0 9, 5 3, 16 0 L 28 0"/><circle cx="11.5" cy="11.5" r="1.2" fill="#d8ba7d" stroke="none"/></g>
+  <g transform="translate(412,232) scale(-1,-1)" fill="none" stroke="#d8ba7d" stroke-width="1.0" stroke-linecap="round"><path d="M 0 22 C 0 9, 5 3, 16 0 L 28 0"/><circle cx="11.5" cy="11.5" r="1.2" fill="#d8ba7d" stroke="none"/></g>
+  
+  <g transform="translate(26, 44)">
+    <text x="0" y="0" class="eyebrow" fill="#d8ba7d">✦  ASTRAL ARCHIVE</text>
+    <text x="0" y="30" class="hero" fill="#eef0fb">FishAlchemist</text>
+  </g>
+  <g><circle cx="352" cy="54" r="34" fill="none" stroke="#d8ba7d" stroke-width="1.2"/><g class="astro-ccw"><circle cx="352" cy="54" r="25" fill="none" stroke="#9e8452" stroke-width="0.7" stroke-dasharray="3 3"/></g><line x1="352.0" y1="29.0" x2="352.0" y2="22.0" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="362.7" y1="28.1" x2="364.2" y2="24.4" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="369.7" y1="36.3" x2="374.6" y2="31.4" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="377.9" y1="43.3" x2="381.6" y2="41.8" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="377.0" y1="54.0" x2="384.0" y2="54.0" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="377.9" y1="64.7" x2="381.6" y2="66.2" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="369.7" y1="71.7" x2="374.6" y2="76.6" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="362.7" y1="79.9" x2="364.2" y2="83.6" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="352.0" y1="79.0" x2="352.0" y2="86.0" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="341.3" y1="79.9" x2="339.8" y2="83.6" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="334.3" y1="71.7" x2="329.4" y2="76.6" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="326.1" y1="64.7" x2="322.4" y2="66.2" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="327.0" y1="54.0" x2="320.0" y2="54.0" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="326.1" y1="43.3" x2="322.4" y2="41.8" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="334.3" y1="36.3" x2="329.4" y2="31.4" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><line x1="341.3" y1="28.1" x2="339.8" y2="24.4" stroke="#d8ba7d" stroke-width="0.85" opacity="0.72"/><g class="astro-cw"><circle cx="352" cy="54" r="18" fill="none" stroke="#a78bfa" stroke-width="0.8" stroke-dasharray="2 3"/><circle cx="352" cy="36" r="2" fill="#d8ba7d"/></g><ellipse cx="352" cy="54" rx="42" ry="11" transform="rotate(-22 352 54)" fill="none" stroke="#d8ba7d" stroke-width="0.8" opacity="0.6"/><path class="twinkle" d="M 352.0 46.8 L 353.9 52.1 L 359.2 54.0 L 353.9 55.9 L 352.0 61.2 L 350.1 55.9 L 344.8 54.0 L 350.1 52.1 Z" fill="#ffffff" filter="url(#starGlow)"/></g>
+  <clipPath id="divClip"><rect x="26" y="94" width="368" height="4"/></clipPath>
+  <line x1="26" y1="96" x2="394" y2="96" stroke="#d8ba7d" stroke-width="0.7" opacity="0.45"/>
+  <g clip-path="url(#divClip)"><rect class="glint" x="26" y="95" width="110" height="2" fill="url(#shimmerGrad)"/></g>
+  <g transform="translate(58,134)"><g class="orbit-cw" style="animation-delay:0.0s"><circle r="26" fill="none" stroke="#594b33" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.75"/></g><circle r="22" fill="#090c17" fill-opacity="0.75" stroke="#6da0ff" stroke-width="1.3"/><text y="5.5" class="stat-val" text-anchor="middle" fill="#eef0fb">23</text><text x="34" y="-3" class="stat-label" fill="#d8ba7d">REPOS</text><text x="34" y="10" class="stat-sub" fill="#7d85a8">PUBLIC</text></g><g transform="translate(238,134)"><g class="orbit-cw" style="animation-delay:0.8s"><circle r="26" fill="none" stroke="#594b33" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.75"/></g><circle r="22" fill="#090c17" fill-opacity="0.75" stroke="#d8ba7d" stroke-width="1.3"/><text y="5.5" class="stat-val" text-anchor="middle" fill="#eef0fb">0</text><text x="34" y="-3" class="stat-label" fill="#d8ba7d">STARS</text><text x="34" y="10" class="stat-sub" fill="#7d85a8">TOTAL</text></g><g transform="translate(58,198)"><g class="orbit-cw" style="animation-delay:1.6s"><circle r="26" fill="none" stroke="#594b33" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.75"/></g><circle r="22" fill="#090c17" fill-opacity="0.75" stroke="#a78bfa" stroke-width="1.3"/><text y="5.5" class="stat-val" text-anchor="middle" fill="#eef0fb">3</text><text x="34" y="-3" class="stat-label" fill="#d8ba7d">FOLLOWERS</text><text x="34" y="10" class="stat-sub" fill="#7d85a8">ACCOUNT</text></g><g transform="translate(238,198)"><g class="orbit-cw" style="animation-delay:2.4s"><circle r="26" fill="none" stroke="#594b33" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.75"/></g><circle r="22" fill="#090c17" fill-opacity="0.75" stroke="#c9d0ed" stroke-width="1.3"/><text y="5.5" class="stat-val" text-anchor="middle" fill="#eef0fb">513</text><text x="34" y="-3" class="stat-label" fill="#d8ba7d">CONTRIBUTIONS</text><text x="34" y="10" class="stat-sub" fill="#7d85a8">LAST YEAR</text></g>
+
+</svg>
