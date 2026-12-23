@@ -54,17 +54,17 @@ jobs:
             git -C "$TMP_DIR" remote add origin "$REPO_URL"
           fi
 
-          cp dist/metrics-dark.svg "$TMP_DIR/metrics-dark.svg"
-          cp dist/metrics-light.svg "$TMP_DIR/metrics-light.svg"
+          rm -f "$TMP_DIR"/*.svg
+          cp dist/*.svg "$TMP_DIR/"
 
           git -C "$TMP_DIR" config user.name "github-actions[bot]"
           git -C "$TMP_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$TMP_DIR" add metrics-dark.svg metrics-light.svg
+          git -C "$TMP_DIR" add -A
 
           if git -C "$TMP_DIR" diff --cached --quiet; then
             echo "No SVG changes to publish."
           else
-            git -C "$TMP_DIR" commit -m "chore: update Astral Archive metrics"
+            git -C "$TMP_DIR" commit -m "chore: update Astral Archive metrics cards"
             git -C "$TMP_DIR" push origin metrics
           fi
 

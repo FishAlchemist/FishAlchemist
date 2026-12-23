@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Astral Archive themed SVG metrics (v5).
+"""Generate modular Astral Archive themed SVG cards (420px wide for desktop 2x2 & mobile 1-col).
 
-Balanced, readable layout with understated labels, clean aligned heatmap grid,
-proper 'Other' language aggregation (always sums to ~100%), UTC+0 timestamps,
-honest stat medallions (no fake progress arcs), and smooth CSS animations.
-Uses only the Python standard library.
+Cards emitted per theme (`dark` / `light`):
+  - card-overview-{theme}.svg   : Title, rotating astrolabe, 2x2 stat medallions
+  - card-heatmap-{theme}.svg    : 26-week contribution heatmap with month labels
+  - card-languages-{theme}.svg  : Top 4 languages + 'Other' bucket
+  - card-activity-{theme}.svg   : Recent 28-day public activity list
+
+Timestamps use UTC+0. Uses only the Python standard library.
 """
 
 from __future__ import annotations
@@ -24,22 +27,18 @@ USER = os.environ.get("METRICS_USER", "FishAlchemist")
 
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
-        "bg_start": "#080a13",
-        "bg_mid": "#0e1224",
-        "bg_end": "#14182e",
-        "panel_fill": "#12162a",
-        "panel_opacity": "0.84",
+        "bg_start": "#090c17",
+        "bg_end": "#13172c",
         "gold": "#d8ba7d",
         "gold_soft": "#9e8452",
         "gold_dim": "#594b33",
         "silver": "#c9d0ed",
         "text_primary": "#eef0fb",
         "text_secondary": "#a9b0d1",
-        "text_muted": "#727a9e",
+        "text_muted": "#7d85a8",
         "violet": "#a78bfa",
         "sapphire": "#6da0ff",
         "star_core": "#ffffff",
-        "petal": "#b9a7f2",
         "heat_0": "#1a2038",
         "heat_1": "#2e3d73",
         "heat_2": "#4f62b5",
@@ -50,11 +49,8 @@ THEMES: dict[str, dict[str, str]] = {
         "glow_opacity": "0.22",
     },
     "light": {
-        "bg_start": "#f9f8fd",
-        "bg_mid": "#f2effa",
-        "bg_end": "#e9e5f5",
-        "panel_fill": "#ffffff",
-        "panel_opacity": "0.88",
+        "bg_start": "#faf9fd",
+        "bg_end": "#eeebf7",
         "gold": "#9a7635",
         "gold_soft": "#b69658",
         "gold_dim": "#cbb588",
@@ -65,7 +61,6 @@ THEMES: dict[str, dict[str, str]] = {
         "violet": "#6d4cc9",
         "sapphire": "#3a66cc",
         "star_core": "#4c3299",
-        "petal": "#9f8ad9",
         "heat_0": "#e9e6f4",
         "heat_1": "#c5cef0",
         "heat_2": "#8fa0e0",
@@ -78,12 +73,13 @@ THEMES: dict[str, dict[str, str]] = {
 }
 
 LANG_COLORS = ["#a78bfa", "#6da0ff", "#d8ba7d", "#7bc9e3", "#8e99c2"]
+CARD_W = 420
 
 
 def _headers(token: str | None) -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "AstralArchive-Metrics/5.0",
+        "User-Agent": "AstralArchive-Metrics/6.0",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -112,7 +108,6 @@ def github_graphql(query: str, variables: dict[str, Any], token: str) -> dict[st
 
 
 def aggregate_languages(lang_counts: dict[str, int], max_rows: int = 5) -> list[dict[str, Any]]:
-    """Aggregate language counts into at most `max_rows` items, folding tail into 'Other'."""
     if not lang_counts:
         return []
     total = sum(lang_counts.values())
@@ -297,15 +292,7 @@ def demo_data(user: str) -> dict[str, Any]:
         "contributions": 186,
         "contributions_is_graphql": True,
         "languages": aggregate_languages(
-            {
-                "Python": 5,
-                "TypeScript": 3,
-                "C#": 2,
-                "Shell": 1,
-                "HTML": 1,
-                "CSS": 1,
-                "Dockerfile": 1,
-            },
+            {"Python": 5, "TypeScript": 3, "C#": 2, "Shell": 1, "HTML": 1, "CSS": 1},
             max_rows=5,
         ),
         "weeks": weeks[-26:],
@@ -337,128 +324,9 @@ def star_path(cx: float, cy: float, outer: float, inner: float) -> str:
 def filigree_corner(x: float, y: float, sx: int, sy: int, color: str) -> str:
     return (
         f'<g transform="translate({x},{y}) scale({sx},{sy})" '
-        f'fill="none" stroke="{color}" stroke-width="1.05" stroke-linecap="round">'
-        f'<path d="M 0 30 C 0 12, 7 4, 22 0 L 40 0"/>'
-        f'<path d="M 0 19 C 7 19, 12 12, 12 0"/>'
-        f'<circle cx="16.5" cy="16.5" r="1.5" fill="{color}" stroke="none"/>'
-        f"</g>"
-    )
-
-
-def build_header_astrolabe(cx: float, cy: float, t: dict[str, str]) -> str:
-    ticks = []
-    for i in range(24):
-        rad = math.radians(i * 15 - 90)
-        r_in = 34 if i % 3 == 0 else 38
-        ticks.append(
-            f'<line x1="{cx + math.cos(rad)*r_in:.1f}" y1="{cy + math.sin(rad)*r_in:.1f}" '
-            f'x2="{cx + math.cos(rad)*42:.1f}" y2="{cy + math.sin(rad)*42:.1f}" '
-            f'stroke="{t["gold"]}" stroke-width="{"1.0" if i % 3 == 0 else "0.6"}" opacity="0.72"/>'
-        )
-    return (
-        f'<g>'
-        f'<circle cx="{cx}" cy="{cy}" r="45" fill="{t["panel_fill"]}" fill-opacity="0.45" stroke="{t["gold"]}" stroke-width="1.3"/>'
-        f'<g class="ring-reverse">'
-        f'<circle cx="{cx}" cy="{cy}" r="33" fill="none" stroke="{t["gold_soft"]}" stroke-width="0.75" stroke-dasharray="4 3" opacity="0.82"/>'
-        f"</g>"
-        f'{"".join(ticks)}'
-        f'<g class="astrolabe-spin">'
-        f'<circle cx="{cx}" cy="{cy}" r="24" fill="none" stroke="{t["violet"]}" stroke-width="0.85" stroke-dasharray="2 4" opacity="0.82"/>'
-        f'<line x1="{cx - 32}" y1="{cy}" x2="{cx + 32}" y2="{cy}" stroke="{t["gold"]}" stroke-width="0.6" opacity="0.5"/>'
-        f'<line x1="{cx}" y1="{cy - 32}" x2="{cx}" y2="{cy + 32}" stroke="{t["gold"]}" stroke-width="0.6" opacity="0.5"/>'
-        f'<circle cx="{cx}" cy="{cy - 24}" r="2.3" fill="{t["gold"]}"/>'
-        f'<circle cx="{cx + 24}" cy="{cy}" r="1.7" fill="{t["sapphire"]}"/>'
-        f"</g>"
-        f'<ellipse cx="{cx}" cy="{cy}" rx="56" ry="15" transform="rotate(-22 {cx} {cy})" fill="none" stroke="{t["gold"]}" stroke-width="0.9" opacity="0.65"/>'
-        f'<ellipse cx="{cx}" cy="{cy}" rx="48" ry="12" transform="rotate(28 {cx} {cy})" fill="none" stroke="{t["silver"]}" stroke-width="0.7" opacity="0.45"/>'
-        f'<path class="pulse-star" d="{star_path(cx, cy, 8.8, 2.2)}" fill="{t["star_core"]}" filter="url(#starGlow)"/>'
-        f"</g>"
-    )
-
-
-def build_stat_medallion(
-    cx: float, cy: float, label: str, sublabel: str, value: str, accent: str, idx: int, t: dict[str, str]
-) -> str:
-    r = 27
-    delay = f"{idx * 0.7:.1f}s"
-    return (
-        f'<g transform="translate({cx:.1f}, {cy:.1f})">'
-        f'<g class="medallion-orbit" style="animation-delay:{delay}">'
-        f'<circle r="{r + 5}" fill="none" stroke="{t["gold_dim"]}" stroke-width="0.75" stroke-dasharray="2 4" opacity="0.72"/>'
-        f"</g>"
-        f'<circle r="{r}" fill="{t["bg_mid"]}" fill-opacity="0.74" stroke="{accent}" stroke-width="1.35" stroke-opacity="0.88"/>'
-        f'<line x1="0" y1="{-r - 2}" x2="0" y2="{-r + 3}" stroke="{t["gold"]}" stroke-width="1"/>'
-        f'<line x1="0" y1="{r - 3}" x2="0" y2="{r + 2}" stroke="{t["gold"]}" stroke-width="1"/>'
-        f'<line x1="{-r - 2}" y1="0" x2="{-r + 3}" y2="0" stroke="{t["gold"]}" stroke-width="1"/>'
-        f'<line x1="{r - 3}" y1="0" x2="{r + 2}" y2="0" stroke="{t["gold"]}" stroke-width="1"/>'
-        f'<text y="5" class="gauge-val" text-anchor="middle" fill="{t["text_primary"]}">{html.escape(value)}</text>'
-        f'<text x="42" y="-3" class="gauge-label" fill="{t["gold"]}">{html.escape(label)}</text>'
-        f'<text x="42" y="11" class="gauge-sub" fill="{t["text_muted"]}">{html.escape(sublabel)}</text>'
-        f"</g>"
-    )
-
-
-def build_languages_panel(x: float, y: float, w: float, h: float, langs: list[dict[str, Any]], t: dict[str, str]) -> str:
-    rows = []
-    items = langs[:5] if langs else [{"name": "None", "pct": 0.0}]
-    for i, lang in enumerate(items):
-        ry = 56 + i * 28
-        col = LANG_COLORS[i % len(LANG_COLORS)]
-        bar_w = 180
-        fill_w = max(4.0, bar_w * min(100.0, float(lang["pct"])) / 100.0) if lang["pct"] > 0 else 0
-        bar_x = 120
-        name = str(lang["name"])
-        if len(name) > 12:
-            name = name[:11] + "…"
-        rows.append(
-            f'<g transform="translate(20, {ry})">'
-            f'<path d="{star_path(4, 5, 4.2, 1.2)}" fill="{col}"/>'
-            f'<text x="15" y="9" class="row-text" fill="{t["text_primary"]}">{html.escape(name)}</text>'
-            f'<rect x="{bar_x}" y="1.5" width="{bar_w}" height="7" rx="3.5" fill="{t["bar_bg"]}"/>'
-            f'<rect class="bar-glow" style="animation-delay:{i * 0.45:.2f}s" x="{bar_x}" y="1.5" width="{fill_w:.1f}" height="7" rx="3.5" fill="{col}"/>'
-            f'<circle class="twinkle" style="animation-delay:{i * 0.5:.2f}s" cx="{bar_x + fill_w:.1f}" cy="5" r="2.6" fill="{t["star_core"]}"/>'
-            f'<text x="{w - 40:.1f}" y="9" class="row-mono" text-anchor="end" fill="{t["text_secondary"]}">{lang["pct"]:.1f}%</text>'
-            f"</g>"
-        )
-    return (
-        f'<g transform="translate({x:.1f}, {y:.1f})">'
-        f'<rect width="{w:.1f}" height="{h:.1f}" rx="10" fill="{t["panel_fill"]}" fill-opacity="{t["panel_opacity"]}" stroke="{t["gold_soft"]}" stroke-width="0.9" stroke-opacity="0.62"/>'
-        f'<text x="20" y="28" class="section" fill="{t["gold"]}">◈  Languages</text>'
-        f'<line x1="20" y1="38" x2="{w - 20:.1f}" y2="38" stroke="{t["grid_line"]}" stroke-width="0.8"/>'
-        f'{"".join(rows)}'
-        f"</g>"
-    )
-
-
-def build_activities_panel(x: float, y: float, w: float, h: float, activities: list[dict[str, str]], t: dict[str, str]) -> str:
-    rows = []
-    if not activities:
-        rows.append(
-            f'<text x="20" y="64" class="row-text" fill="{t["text_muted"]}">No public activity in the last 28 days.</text>'
-        )
-    else:
-        for i, act in enumerate(activities[:5]):
-            ry = 56 + i * 28
-            label = act["label"]
-            if len(label) > 21:
-                label = label[:20] + "…"
-            repo = act["repo"]
-            if len(repo) > 15:
-                repo = repo[:14] + "…"
-            rows.append(
-                f'<g transform="translate(20, {ry})">'
-                f'<text x="0" y="9" class="glyph" fill="{t["gold"]}">{html.escape(act["glyph"])}</text>'
-                f'<text x="16" y="9" class="row-text" fill="{t["text_primary"]}">{html.escape(label)}</text>'
-                f'<text x="{w - 86:.1f}" y="9" class="row-repo" text-anchor="end" fill="{t["violet"]}">{html.escape(repo)}</text>'
-                f'<text x="{w - 40:.1f}" y="9" class="row-mono" text-anchor="end" fill="{t["text_muted"]}">{html.escape(act["date"])}</text>'
-                f"</g>"
-            )
-    return (
-        f'<g transform="translate({x:.1f}, {y:.1f})">'
-        f'<rect width="{w:.1f}" height="{h:.1f}" rx="10" fill="{t["panel_fill"]}" fill-opacity="{t["panel_opacity"]}" stroke="{t["gold_soft"]}" stroke-width="0.9" stroke-opacity="0.62"/>'
-        f'<text x="20" y="28" class="section" fill="{t["gold"]}">✧  Recent Activity · 28 Days</text>'
-        f'<line x1="20" y1="38" x2="{w - 20:.1f}" y2="38" stroke="{t["grid_line"]}" stroke-width="0.8"/>'
-        f'{"".join(rows)}'
+        f'fill="none" stroke="{color}" stroke-width="1.0" stroke-linecap="round">'
+        f'<path d="M 0 22 C 0 9, 5 3, 16 0 L 28 0"/>'
+        f'<circle cx="11.5" cy="11.5" r="1.2" fill="{color}" stroke="none"/>'
         f"</g>"
     )
 
@@ -475,18 +343,213 @@ def heat_color(count: int, t: dict[str, str]) -> str:
     return t["heat_4"]
 
 
-def build_heatmap_panel(
-    x: float, y: float, w: float, h: float, weeks: list[dict[str, Any]], is_graphql: bool, t: dict[str, str]
-) -> str:
-    """Clean, strictly aligned 26-week contribution heatmap with month labels & subtle peak pulse."""
-    cols = weeks[-26:]
-    cell = 15
-    gap = 6
+def wrap_card(w: int, h: int, label: str, t: dict[str, str], body: str, extra_css: str = "") -> str:
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(label)}">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{t['bg_start']}"/>
+      <stop offset="100%" stop-color="{t['bg_end']}"/>
+    </linearGradient>
+    <radialGradient id="cornerGlow" cx="88%" cy="14%" r="55%">
+      <stop offset="0%" stop-color="{t['violet']}" stop-opacity="{t['glow_opacity']}"/>
+      <stop offset="100%" stop-color="{t['bg_end']}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{t['gold']}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{t['star_core']}" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="{t['gold']}" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="starGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .eyebrow {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+    }}
+    .hero {{
+      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }}
+    .section {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }}
+    .stat-val {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      font-weight: 700;
+    }}
+    .stat-label {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }}
+    .stat-sub {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+    }}
+    .row-text {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.8px;
+    }}
+    .row-repo {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }}
+    .row-mono {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+    }}
+    .month-label {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.8px;
+    }}
+    .footer {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+    }}
+    @keyframes spinCW {{
+      from {{ transform: rotate(0deg); }}
+      to {{ transform: rotate(360deg); }}
+    }}
+    @keyframes spinCCW {{
+      from {{ transform: rotate(360deg); }}
+      to {{ transform: rotate(0deg); }}
+    }}
+    @keyframes twinkle {{
+      0%, 100% {{ opacity: 0.3; }}
+      50% {{ opacity: 1; }}
+    }}
+    @keyframes cellPulse {{
+      0%, 100% {{ opacity: 0.82; }}
+      50% {{ opacity: 1; }}
+    }}
+    @keyframes glintSweep {{
+      0% {{ transform: translateX(-140px); opacity: 0; }}
+      20% {{ opacity: 0.9; }}
+      80% {{ opacity: 0.9; }}
+      100% {{ transform: translateX(400px); opacity: 0; }}
+    }}
+    .twinkle {{ animation: twinkle 4.0s ease-in-out infinite; }}
+    .cell-pulse {{ animation: cellPulse 3.4s ease-in-out infinite; }}
+    .glint {{ animation: glintSweep 6.8s ease-in-out infinite; }}
+    .orbit-cw {{ animation: spinCW 46s linear infinite; }}
+    {extra_css}
+    @media (prefers-reduced-motion: reduce) {{
+      .twinkle, .cell-pulse, .glint, .orbit-cw, .astro-cw, .astro-ccw {{
+        animation: none !important;
+      }}
+    }}
+  </style>
+
+  <rect width="{w}" height="{h}" rx="14" fill="url(#bgGrad)"/>
+  <rect width="{w}" height="{h}" rx="14" fill="url(#cornerGlow)"/>
+  <rect x="8" y="8" width="{w - 16}" height="{h - 16}" rx="9" fill="none" stroke="{t['gold']}" stroke-width="0.9" opacity="0.5"/>
+  {filigree_corner(8, 8, 1, 1, t['gold'])}
+  {filigree_corner(w - 8, 8, -1, 1, t['gold'])}
+  {filigree_corner(8, h - 8, 1, -1, t['gold'])}
+  {filigree_corner(w - 8, h - 8, -1, -1, t['gold'])}
+  {body}
+</svg>
+"""
+
+
+def render_overview_card(data: dict[str, Any], theme_name: str) -> str:
+    t = THEMES[theme_name]
+    w, h = CARD_W, 240
+    ax, ay = 352, 54
+
+    ticks = []
+    for i in range(16):
+        rad = math.radians(i * 22.5 - 90)
+        r_in = 25 if i % 2 == 0 else 28
+        ticks.append(
+            f'<line x1="{ax + math.cos(rad)*r_in:.1f}" y1="{ay + math.sin(rad)*r_in:.1f}" '
+            f'x2="{ax + math.cos(rad)*32:.1f}" y2="{ay + math.sin(rad)*32:.1f}" '
+            f'stroke="{t["gold"]}" stroke-width="0.85" opacity="0.72"/>'
+        )
+    astrolabe = (
+        f'<g>'
+        f'<circle cx="{ax}" cy="{ay}" r="34" fill="none" stroke="{t["gold"]}" stroke-width="1.2"/>'
+        f'<g class="astro-ccw"><circle cx="{ax}" cy="{ay}" r="25" fill="none" stroke="{t["gold_soft"]}" stroke-width="0.7" stroke-dasharray="3 3"/></g>'
+        f'{"".join(ticks)}'
+        f'<g class="astro-cw">'
+        f'<circle cx="{ax}" cy="{ay}" r="18" fill="none" stroke="{t["violet"]}" stroke-width="0.8" stroke-dasharray="2 3"/>'
+        f'<circle cx="{ax}" cy="{ay - 18}" r="2" fill="{t["gold"]}"/>'
+        f"</g>"
+        f'<ellipse cx="{ax}" cy="{ay}" rx="42" ry="11" transform="rotate(-22 {ax} {ay})" fill="none" stroke="{t["gold"]}" stroke-width="0.8" opacity="0.6"/>'
+        f'<path class="twinkle" d="{star_path(ax, ay, 7.2, 1.9)}" fill="{t["star_core"]}" filter="url(#starGlow)"/>'
+        f"</g>"
+    )
+
+    contrib_label = "CONTRIBUTIONS" if data.get("contributions_is_graphql") else "RECENT EVENTS"
+    contrib_sub = "LAST YEAR" if data.get("contributions_is_graphql") else "PUBLIC FEED"
+    items = [
+        ("REPOS", "PUBLIC", str(data["public_repos"]), t["sapphire"], 58, 134),
+        ("STARS", "TOTAL", str(data["stars"]), t["gold"], 238, 134),
+        ("FOLLOWERS", "ACCOUNT", str(data["followers"]), t["violet"], 58, 198),
+        (contrib_label, contrib_sub, str(data["contributions"]), t["silver"], 238, 198),
+    ]
+    medallions = []
+    for idx, (lbl, sub, val, col, cx, cy) in enumerate(items):
+        r = 22
+        medallions.append(
+            f'<g transform="translate({cx},{cy})">'
+            f'<g class="orbit-cw" style="animation-delay:{idx * 0.8:.1f}s">'
+            f'<circle r="{r + 4}" fill="none" stroke="{t["gold_dim"]}" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.75"/>'
+            f"</g>"
+            f'<circle r="{r}" fill="{t["bg_start"]}" fill-opacity="0.75" stroke="{col}" stroke-width="1.3"/>'
+            f'<text y="5.5" class="stat-val" text-anchor="middle" fill="{t["text_primary"]}">{html.escape(val)}</text>'
+            f'<text x="34" y="-3" class="stat-label" fill="{t["gold"]}">{html.escape(lbl)}</text>'
+            f'<text x="34" y="10" class="stat-sub" fill="{t["text_muted"]}">{html.escape(sub)}</text>'
+            f"</g>"
+        )
+
+    body = f"""
+  <g transform="translate(26, 44)">
+    <text x="0" y="0" class="eyebrow" fill="{t['gold']}">✦  ASTRAL ARCHIVE</text>
+    <text x="0" y="30" class="hero" fill="{t['text_primary']}">{html.escape(data['login'])}</text>
+  </g>
+  {astrolabe}
+  <clipPath id="divClip"><rect x="26" y="94" width="{w - 52}" height="4"/></clipPath>
+  <line x1="26" y1="96" x2="{w - 26}" y2="96" stroke="{t['gold']}" stroke-width="0.7" opacity="0.45"/>
+  <g clip-path="url(#divClip)"><rect class="glint" x="26" y="95" width="110" height="2" fill="url(#shimmerGrad)"/></g>
+  {"".join(medallions)}
+"""
+    extra_css = (
+        f".astro-cw {{ transform-origin: {ax}px {ay}px; animation: spinCW 50s linear infinite; }}"
+        f".astro-ccw {{ transform-origin: {ax}px {ay}px; animation: spinCCW 80s linear infinite; }}"
+    )
+    return wrap_card(w, h, f"Overview for {data['login']}", t, body, extra_css)
+
+
+def render_heatmap_card(data: dict[str, Any], theme_name: str) -> str:
+    t = THEMES[theme_name]
+    w, h = CARD_W, 240
+    cols = data["weeks"][-26:]
+    cell = 11
+    gap = 3
     grid_w = len(cols) * (cell + gap) - gap
     grid_x = (w - grid_w) / 2.0
-    grid_y = 64.0
+    grid_y = 86.0
 
-    # Month labels placed cleanly above the first week of each month
     month_labels: list[str] = []
     last_month = ""
     for wi, week in enumerate(cols):
@@ -507,316 +570,117 @@ def build_heatmap_panel(
                 )
                 last_month = ym
 
-    cells_svg: list[str] = []
+    cells = []
     for wi, week in enumerate(cols):
         days = week.get("contributionDays", [])
         for di, day in enumerate(days[:7]):
             count = int(day.get("contributionCount", 0))
-            date_str = day.get("date", "")
             cx = grid_x + wi * (cell + gap)
             cy = grid_y + di * (cell + gap)
             color = heat_color(count, t)
-            title = html.escape(f"{date_str}: {count}")
+            title = html.escape(f"{day.get('date', '')}: {count}")
             if count >= 8:
                 delay = f"{((wi + di) % 6) * 0.6:.1f}s"
-                cells_svg.append(
+                cells.append(
                     f'<rect class="cell-pulse" style="animation-delay:{delay}" '
-                    f'x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="3.5" fill="{color}">'
+                    f'x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="2.5" fill="{color}">'
                     f"<title>{title}</title></rect>"
                 )
             else:
-                cells_svg.append(
-                    f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="3.5" fill="{color}">'
+                cells.append(
+                    f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="2.5" fill="{color}">'
                     f"<title>{title}</title></rect>"
                 )
 
     legend_colors = [t["heat_0"], t["heat_1"], t["heat_2"], t["heat_3"], t["heat_4"]]
-    legend_svg = "".join(
-        f'<rect x="{w - 134 + i * 14:.1f}" y="19" width="10" height="10" rx="2.5" fill="{c}"/>'
+    legend = "".join(
+        f'<rect x="{w - 118 + i * 12:.1f}" y="27" width="9" height="9" rx="2" fill="{c}"/>'
         for i, c in enumerate(legend_colors)
     )
-    title = "Contributions · Last 26 Weeks" if is_graphql else "Public Activity · Last 26 Weeks"
+    title = "Contributions · 26W" if data.get("contributions_is_graphql") else "Public Activity · 26W"
 
-    return (
-        f'<g transform="translate({x:.1f}, {y:.1f})">'
-        f'<rect width="{w:.1f}" height="{h:.1f}" rx="10" fill="{t["panel_fill"]}" fill-opacity="{t["panel_opacity"]}" stroke="{t["gold_soft"]}" stroke-width="0.9" stroke-opacity="0.62"/>'
-        f'<text x="20" y="28" class="section" fill="{t["gold"]}">✦  {html.escape(title)}</text>'
-        f'<text x="{w - 142:.1f}" y="28" class="row-mono" text-anchor="end" fill="{t["text_muted"]}">LESS</text>'
-        f'{legend_svg}'
-        f'<text x="{w - 20:.1f}" y="28" class="row-mono" text-anchor="end" fill="{t["text_muted"]}">MORE</text>'
-        f'<line x1="20" y1="38" x2="{w - 20:.1f}" y2="38" stroke="{t["grid_line"]}" stroke-width="0.8"/>'
-        f'{"".join(month_labels)}'
-        f'{"".join(cells_svg)}'
-        f"</g>"
-    )
-
-
-def render_svg(data: dict[str, Any], theme_name: str) -> str:
-    t = THEMES[theme_name]
-    w, h = 860, 682
-
-    ambient_stars = [
-        (64, 42, 4.8, 1.2, "0.2s"),
-        (690, 38, 3.6, 0.9, "1.3s"),
-        (824, 96, 3.2, 0.8, "2.1s"),
-        (56, 646, 4.0, 1.0, "0.7s"),
-        (808, 644, 4.4, 1.1, "1.8s"),
-        (430, 26, 3.0, 0.7, "0.9s"),
-    ]
-    star_svgs = "".join(
-        f'<path class="twinkle" style="animation-delay:{d}" d="{star_path(sx, sy, o, inn)}" fill="{t["gold"]}"/>'
-        for sx, sy, o, inn, d in ambient_stars
-    )
-    petals = [
-        (34, 212, -25, 0.95, "0s"),
-        (826, 336, 32, 0.9, "2.5s"),
-        (32, 520, 18, 0.8, "5.0s"),
-    ]
-    petal_svgs = "".join(
-        f'<g class="petal-drift" style="animation-delay:{d}">'
-        f'<path transform="translate({px},{py}) rotate({rot}) scale({sc})" '
-        f'd="M 0 -7 C 5 -2, 5 4, 0 8 C -5 4, -5 -2, 0 -7 Z" fill="{t["petal"]}" opacity="0.52"/>'
-        f"</g>"
-        for px, py, rot, sc, d in petals
-    )
-
-    contrib_label = "CONTRIBUTIONS" if data.get("contributions_is_graphql") else "RECENT EVENTS"
-    contrib_sub = "LAST YEAR" if data.get("contributions_is_graphql") else "PUBLIC FEED"
-    stat_defs = [
-        ("REPOS", "PUBLIC", str(data["public_repos"]), t["sapphire"]),
-        ("STARS", "TOTAL", str(data["stars"]), t["gold"]),
-        ("FOLLOWERS", "FOLLOWERS", str(data["followers"]), t["violet"]),
-        (contrib_label, contrib_sub, str(data["contributions"]), t["silver"]),
-    ]
-    medallions_svg = "".join(
-        build_stat_medallion(84 + i * 194, 166, lbl, sub, val, col, i, t)
-        for i, (lbl, sub, val, col) in enumerate(stat_defs)
-    )
-
-    header_emblem = build_header_astrolabe(760, 74, t)
-    langs_panel = build_languages_panel(40, 218, 382, 190, data["languages"], t)
-    acts_panel = build_activities_panel(438, 218, 382, 190, data.get("activities", []), t)
-    heatmap_panel = build_heatmap_panel(
-        40, 422, 780, 224, data["weeks"], bool(data.get("contributions_is_graphql")), t
-    )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Profile metrics for {html.escape(data['login'])}">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['bg_start']}"/>
-      <stop offset="52%" stop-color="{t['bg_mid']}"/>
-      <stop offset="100%" stop-color="{t['bg_end']}"/>
-    </linearGradient>
-    <radialGradient id="topGlow" cx="86%" cy="12%" r="42%">
-      <stop offset="0%" stop-color="{t['violet']}" stop-opacity="{t['glow_opacity']}"/>
-      <stop offset="55%" stop-color="{t['gold']}" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="{t['bg_end']}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="botGlow" cx="18%" cy="88%" r="40%">
-      <stop offset="0%" stop-color="{t['sapphire']}" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="{t['bg_end']}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="shimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['gold']}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{t['star_core']}" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="{t['gold']}" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="starGlow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="2.6" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-
-  <style>
-    .eyebrow {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-    }}
-    .hero {{
-      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
-      font-size: 31px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }}
-    .section {{
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }}
-    .gauge-val {{
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 15.5px;
-      font-weight: 700;
-    }}
-    .gauge-label {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-    }}
-    .gauge-sub {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 8.5px;
-      letter-spacing: 0.08em;
-    }}
-    .row-text {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 12px;
-    }}
-    .row-repo {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 10.5px;
-    }}
-    .row-mono {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 10.8px;
-    }}
-    .month-label {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
-    }}
-    .glyph {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 11.5px;
-    }}
-    .footer {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.06em;
-    }}
-    @keyframes spinCW {{
-      from {{ transform: rotate(0deg); }}
-      to {{ transform: rotate(360deg); }}
-    }}
-    @keyframes spinCCW {{
-      from {{ transform: rotate(360deg); }}
-      to {{ transform: rotate(0deg); }}
-    }}
-    @keyframes twinkle {{
-      0%, 100% {{ opacity: 0.25; }}
-      50% {{ opacity: 0.98; }}
-    }}
-    @keyframes pulseStar {{
-      0%, 100% {{ opacity: 0.72; transform: scale(0.92); }}
-      50% {{ opacity: 1; transform: scale(1.14); }}
-    }}
-    @keyframes driftPetal {{
-      0%, 100% {{ transform: translateY(0px) translateX(0px); opacity: 0.4; }}
-      50% {{ transform: translateY(-9px) translateX(4px); opacity: 0.8; }}
-    }}
-    @keyframes barGlow {{
-      0%, 100% {{ opacity: 0.84; }}
-      50% {{ opacity: 1; }}
-    }}
-    @keyframes cellPulse {{
-      0%, 100% {{ opacity: 0.82; }}
-      50% {{ opacity: 1; }}
-    }}
-    @keyframes glintSweep {{
-      0% {{ transform: translateX(-180px); opacity: 0; }}
-      15% {{ opacity: 0.9; }}
-      85% {{ opacity: 0.9; }}
-      100% {{ transform: translateX(760px); opacity: 0; }}
-    }}
-    .astrolabe-spin {{
-      transform-origin: 760px 74px;
-      animation: spinCW 55s linear infinite;
-    }}
-    .ring-reverse {{
-      transform-origin: 760px 74px;
-      animation: spinCCW 90s linear infinite;
-    }}
-    .medallion-orbit {{
-      animation: spinCW 42s linear infinite;
-    }}
-    .pulse-star {{
-      transform-origin: 760px 74px;
-      animation: pulseStar 3.8s ease-in-out infinite;
-    }}
-    .twinkle {{
-      animation: twinkle 4.0s ease-in-out infinite;
-    }}
-    .petal-drift {{
-      animation: driftPetal 8.5s ease-in-out infinite;
-    }}
-    .bar-glow {{
-      animation: barGlow 3.6s ease-in-out infinite;
-    }}
-    .cell-pulse {{
-      animation: cellPulse 3.4s ease-in-out infinite;
-    }}
-    .glint {{
-      animation: glintSweep 7.5s ease-in-out infinite;
-    }}
-    @media (prefers-reduced-motion: reduce) {{
-      .astrolabe-spin, .ring-reverse, .medallion-orbit,
-      .pulse-star, .twinkle, .petal-drift, .bar-glow,
-      .cell-pulse, .glint {{
-        animation: none !important;
-      }}
-    }}
-  </style>
-
-  <!-- Canvas -->
-  <rect width="{w}" height="{h}" rx="16" fill="url(#bgGrad)"/>
-  <rect width="{w}" height="{h}" rx="16" fill="url(#topGlow)"/>
-  <rect width="{w}" height="{h}" rx="16" fill="url(#botGlow)"/>
-
-  <!-- Outer filigree archival frame -->
-  <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="10" fill="none" stroke="{t['gold']}" stroke-width="0.95" opacity="0.48"/>
-  <rect x="20" y="20" width="{w - 40}" height="{h - 40}" rx="6" fill="none" stroke="{t['gold_soft']}" stroke-width="0.6" opacity="0.35"/>
-  {filigree_corner(12, 12, 1, 1, t['gold'])}
-  {filigree_corner(w - 12, 12, -1, 1, t['gold'])}
-  {filigree_corner(12, h - 12, 1, -1, t['gold'])}
-  {filigree_corner(w - 12, h - 12, -1, -1, t['gold'])}
-  <path d="{star_path(w / 2, 12, 5.8, 1.7)}" fill="{t['gold']}"/>
-  <path d="{star_path(w / 2, h - 12, 5.8, 1.7)}" fill="{t['gold']}"/>
-  {star_svgs}
-  {petal_svgs}
-
-  <!-- Header -->
-  <g transform="translate(42, 58)">
-    <text x="0" y="0" class="eyebrow" fill="{t['gold']}">✦  ASTRAL ARCHIVE</text>
-    <text x="0" y="38" class="hero" fill="{t['text_primary']}">{html.escape(data['login'])}</text>
-  </g>
-  {header_emblem}
-
-  <!-- Animated shimmer divider -->
-  <clipPath id="dividerClip">
-    <rect x="40" y="120" width="780" height="4"/>
-  </clipPath>
-  <line x1="40" y1="122" x2="820" y2="122" stroke="{t['gold']}" stroke-width="0.7" opacity="0.42"/>
-  <g clip-path="url(#dividerClip)">
-    <rect class="glint" x="40" y="121" width="140" height="2" fill="url(#shimmerGrad)"/>
-  </g>
-  <path d="{star_path(430, 122, 4.2, 1.2)}" fill="{t['gold']}"/>
-
-  <!-- Horizontal row of 4 celestial medallions (no arbitrary max) -->
-  {medallions_svg}
-
-  <!-- Balanced two-column middle panels -->
-  {langs_panel}
-  {acts_panel}
-
-  <!-- Clean aligned 26-week contribution heatmap -->
-  {heatmap_panel}
-
-  <!-- UTC+0 footer -->
-  <text x="430" y="664" class="footer" text-anchor="middle" fill="{t['text_muted']}" opacity="0.82">UPDATED {html.escape(data['updated_at'])}  ·  PUBLIC DATA</text>
-</svg>
+    body = f"""
+  <text x="26" y="36" class="section" fill="{t['gold']}">✦  {html.escape(title)}</text>
+  <text x="{w - 125}" y="35" class="stat-sub" text-anchor="end" fill="{t['text_muted']}">LESS</text>
+  {legend}
+  <text x="{w - 26}" y="35" class="stat-sub" text-anchor="end" fill="{t['text_muted']}">MORE</text>
+  <line x1="26" y1="48" x2="{w - 26}" y2="48" stroke="{t['grid_line']}" stroke-width="0.8"/>
+  {"".join(month_labels)}
+  {"".join(cells)}
+  <text x="{w / 2}" y="216" class="footer" text-anchor="middle" fill="{t['text_muted']}">UPDATED {html.escape(data['updated_at'])}  ·  PUBLIC DATA</text>
 """
+    return wrap_card(w, h, title, t, body)
+
+
+def render_languages_card(data: dict[str, Any], theme_name: str) -> str:
+    t = THEMES[theme_name]
+    w, h = CARD_W, 214
+    items = data["languages"][:5] if data["languages"] else [{"name": "None", "pct": 0.0}]
+    rows = []
+    for i, lang in enumerate(items):
+        ry = 68 + i * 28
+        col = LANG_COLORS[i % len(LANG_COLORS)]
+        bar_x, bar_w = 130, 184
+        fill_w = max(4.0, bar_w * min(100.0, float(lang["pct"])) / 100.0) if lang["pct"] > 0 else 0
+        name = str(lang["name"])
+        if len(name) > 12:
+            name = name[:11] + "…"
+        rows.append(
+            f'<g transform="translate(26, {ry})">'
+            f'<path d="{star_path(4, 5, 4.2, 1.2)}" fill="{col}"/>'
+            f'<text x="16" y="9" class="row-text" fill="{t["text_primary"]}">{html.escape(name)}</text>'
+            f'<rect x="{bar_x}" y="1.5" width="{bar_w}" height="8" rx="4" fill="{t["bar_bg"]}"/>'
+            f'<rect x="{bar_x}" y="1.5" width="{fill_w:.1f}" height="8" rx="4" fill="{col}"/>'
+            f'<circle class="twinkle" style="animation-delay:{i * 0.5:.1f}s" cx="{bar_x + fill_w:.1f}" cy="5.5" r="2.7" fill="{t["star_core"]}"/>'
+            f'<text x="{w - 52}" y="9" class="row-mono" text-anchor="end" fill="{t["text_secondary"]}">{lang["pct"]:.1f}%</text>'
+            f"</g>"
+        )
+
+    body = f"""
+  <text x="26" y="36" class="section" fill="{t['gold']}">◈  Languages</text>
+  <line x1="26" y1="48" x2="{w - 26}" y2="48" stroke="{t['grid_line']}" stroke-width="0.8"/>
+  {"".join(rows)}
+"""
+    return wrap_card(w, h, "Languages", t, body)
+
+
+def render_activity_card(data: dict[str, Any], theme_name: str) -> str:
+    t = THEMES[theme_name]
+    w, h = CARD_W, 214
+    activities = data.get("activities", [])
+    rows = []
+    if not activities:
+        rows.append(
+            f'<text x="26" y="82" class="row-text" fill="{t["text_muted"]}">No public activity in the last 28 days.</text>'
+        )
+    else:
+        for i, act in enumerate(activities[:5]):
+            ry = 68 + i * 28
+            label = act["label"]
+            if len(label) > 22:
+                label = label[:21] + "…"
+            repo = act["repo"]
+            if len(repo) > 15:
+                repo = repo[:14] + "…"
+            rows.append(
+                f'<g transform="translate(26, {ry})">'
+                f'<text x="0" y="9" class="row-text" fill="{t["gold"]}">{html.escape(act["glyph"])}</text>'
+                f'<text x="16" y="9" class="row-text" fill="{t["text_primary"]}">{html.escape(label)}</text>'
+                f'<text x="{w - 98}" y="9" class="row-repo" text-anchor="end" fill="{t["violet"]}">{html.escape(repo)}</text>'
+                f'<text x="{w - 52}" y="9" class="row-mono" text-anchor="end" fill="{t["text_muted"]}">{html.escape(act["date"])}</text>'
+                f"</g>"
+            )
+
+    body = f"""
+  <text x="26" y="36" class="section" fill="{t['gold']}">✧  Recent Activity · 28 Days</text>
+  <line x1="26" y1="48" x2="{w - 26}" y2="48" stroke="{t['grid_line']}" stroke-width="0.8"/>
+  {"".join(rows)}
+"""
+    return wrap_card(w, h, "Recent Activity", t, body)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate Astral Archive SVG metrics.")
+    parser = argparse.ArgumentParser(description="Generate modular Astral Archive SVG cards.")
     parser.add_argument("--user", default=USER, help="GitHub username")
     parser.add_argument("--out-dir", default="dist", help="Output directory for SVG files")
     parser.add_argument("--demo", action="store_true", help="Render using sample data without network")
@@ -828,11 +692,17 @@ def main() -> None:
     token = os.environ.get("METRICS_TOKEN") or os.environ.get("GITHUB_TOKEN") or None
     data = demo_data(args.user) if args.demo else fetch_github_data(args.user, token)
 
-    for theme_name in ("dark", "light"):
-        svg = render_svg(data, theme_name)
-        target = out_dir / f"metrics-{theme_name}.svg"
-        target.write_text(svg, encoding="utf-8")
-        print(f"Generated {target}")
+    renderers = {
+        "overview": render_overview_card,
+        "heatmap": render_heatmap_card,
+        "languages": render_languages_card,
+        "activity": render_activity_card,
+    }
+    for card_name, fn in renderers.items():
+        for theme_name in ("dark", "light"):
+            target = out_dir / f"card-{card_name}-{theme_name}.svg"
+            target.write_text(fn(data, theme_name), encoding="utf-8")
+            print(f"Generated {target}")
 
 
 if __name__ == "__main__":

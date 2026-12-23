@@ -2,13 +2,28 @@
 
 Hello, I am currently new to participating in the community
 
-<a href="https://github.com/FishAlchemist" target="_blank" style="display: block" align="center">
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/metrics-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/metrics-light.svg">
-    <img alt="GitHub Metrics of @FishAlchemist" src="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/metrics-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-overview-light.svg">
+    <img alt="Profile overview of @FishAlchemist" src="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-overview-light.svg" width="420">
   </picture>
-</a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-heatmap-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-heatmap-light.svg">
+    <img alt="Contribution heatmap of @FishAlchemist" src="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-heatmap-light.svg" width="420">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-languages-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-languages-light.svg">
+    <img alt="Languages of @FishAlchemist" src="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-languages-light.svg" width="420">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-activity-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-activity-light.svg">
+    <img alt="Recent activity of @FishAlchemist" src="https://raw.githubusercontent.com/FishAlchemist/FishAlchemist/metrics/card-activity-light.svg" width="420">
+  </picture>
+</p>
 
 <!--
 **FishAlchemist/FishAlchemist** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
